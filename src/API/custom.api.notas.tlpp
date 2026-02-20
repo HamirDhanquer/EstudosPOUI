@@ -1,0 +1,32 @@
+#include 'Totvs.ch'
+#include 'tlpp-core.th'
+
+/*/{Protheus.doc} getExportExcelTables
+(long_description)
+@type user function
+@author user
+@since 20/02/2026
+@version 1.0
+/*/
+User Function getExportExcelTables()
+    Local jResponse as json 
+    Local oFile as Object
+    Local cFileBase64 as Character
+    Local jDataArq as json
+
+    jResponse := JsonObject():New()
+    jDataArq := getExportExcel(oRest)
+
+    oFile := FWFileReader():New(jDataArq['directory'])
+    if oFile:Open()
+
+        cFileBase64 := Encode64(oFile:FullRead())
+        jResponse['file'] := cFileBase64
+        jResponse['fileName'] := jDataArq['fileName']
+        oRest:setResponse(jResponse)
+    else
+        setRestFault(400, "Não foi possível ler o arquivo.")
+    endif
+
+    FErase(jDataArq["directory"])
+Return 
